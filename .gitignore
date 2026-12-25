@@ -1,0 +1,20 @@
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Personal ebooks & local private data guards
+# (Keep README.md, AGENTS.md, HANDOFF.md, work/, and results/ tracked)
+*.epub
+*.pdf
+*.mobi
+*.azw3
+*.txt
+*.local.json
+.env
+.env.*
+BOOK/
+book/
+books/
+secrets/

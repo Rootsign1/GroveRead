@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="栖页">
+  <meta name="theme-color" content="#5f8564">
+  <meta name="description" content="栖页 · GroveRead — 纯净离线个人森系电子书阅读器，支持 EPUB / TXT / Markdown、跨设备私有同步与森屿（GroveDay）阅读联动。">
+  <title>栖页 · GroveRead — 个人森系阅读器</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg">
+  <link rel="stylesheet" href="./src/css/style.css">
+  <link rel="stylesheet" href="./src/css/reader.css">
+</head>
+<body>
+  <!-- ================================
+       Main Bookshelf View
+       ================================ -->
+  <div id="shelf-view" class="shelf-view">
+    <header class="shelf-header" role="banner">
+      <div class="header-inner">
+        <div class="brand-badge" title="栖页 · GroveRead 个人森系阅读器">
+          <span class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+              <rect x="2" y="2" width="28" height="28" rx="8" fill="#4e805b"/>
+              <path d="M8.5 11.2C8.5 10.3 9.2 9.7 10.1 9.8C12.2 10 14.3 10.8 16 12.1C17.7 10.8 19.8 10 21.9 9.8C22.8 9.7 23.5 10.3 23.5 11.2V21.1C23.5 21.8 22.9 22.4 22.2 22.5C20.1 22.7 18.1 23.3 16.5 24.4C16.2 24.6 15.8 24.6 15.5 24.4C13.9 23.3 11.9 22.7 9.8 22.5C9.1 22.4 8.5 21.8 8.5 21.1V11.2Z" fill="#fffdf8"/>
+              <path d="M16 12.2V24.2" stroke="#d9cfc0" stroke-width="1.2"/>
+              <path d="M18.6 7.5C20.8 7.5 22.4 9.1 22.4 11.1C20.5 11.5 18.9 12.3 17.8 13.5C17.1 11.4 17.3 9.2 18.6 7.5Z" fill="#e0ad38"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong class="brand-cn">栖页</strong>
+            <span class="brand-sep" aria-hidden="true">·</span>
+            <span class="brand-en">GroveRead</span>
+          </span>
+        </div>
+
+        <nav class="header-actions" aria-label="书架主操作">
+          <!-- Today's 20-min SVG Circular Progress Ring Pill -> Opens GroveDay Sync Modal -->
+          <button type="button" id="btn-grove-ring" class="ring-pill" title="今日阅读进度 · 点击同步到森屿（GroveDay）" aria-label="今日阅读进度，点击同步到森屿">
+            <span class="mini-ring-wrap" aria-hidden="true">
+              <svg class="mini-ring-svg" viewBox="0 0 26 26" width="22" height="22">
+                <circle class="mini-ring-bg" cx="13" cy="13" r="10"></circle>
+                <circle id="header-ring-fg" class="mini-ring-fg" cx="13" cy="13" r="10" stroke-dasharray="62.83" stroke-dashoffset="62.83"></circle>
+              </svg>
+            </span>
+            <span id="header-ring-text" class="ring-pill-text">0/20分</span>
+            <span id="header-ring-synced" class="ring-synced-dot hidden" title="今日已同步到森屿" aria-label="今日已同步到森屿">✓</span>
+          </button>
+
+          <!-- Cloud Sync Status Pill -->
+          <button type="button" id="btn-sync-pill" class="pill-btn sync-pill" title="多设备云同步与私有书库" aria-label="多设备云同步与私有书库">
+            <span id="header-sync-dot" class="sync-dot dot-local" aria-hidden="true"></span>
+            <svg class="btn-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5.5 15h9.2a3.3 3.3 0 0 0 .5-6.56A4.7 4.7 0 0 0 6.1 7.2 3.6 3.6 0 0 0 5.5 15Z"/>
+            </svg>
+            <span id="header-sync-text" class="sync-pill-label">云同步</span>
+          </button>
+
+          <!-- Reading Stats Button -->
+          <button type="button" id="btn-stats-modal" class="icon-pill-btn" title="阅读统计与月度热力图" aria-label="阅读统计">
+            <svg class="btn-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 15.5V10.5M10 15.5V5.5M16 15.5V8.2"/>
+            </svg>
+            <span class="btn-label-desktop">统计</span>
+          </button>
+
+          <!-- Concise Guide ("?") Button -->
+          <button type="button" id="btn-guide-modal" class="icon-circle-btn" title="导入与合法找书说明" aria-label="导入与合法找书说明">
+            <span aria-hidden="true">?</span>
+          </button>
+
+          <!-- Primary Import Ebook CTA -->
+          <button type="button" id="btn-import-books" class="btn-primary header-import-btn" aria-label="导入电子书">
+            <svg class="btn-icon" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M10 4v12M4 10h12"/>
+            </svg>
+            <span class="import-label-full">导入电子书</span>
+            <span class="import-label-short">导入</span>
+          </button>
+          <input
+            type="file"
+            id="book-file-input"
+            class="hidden"
+            accept=".epub,.txt,.md,application/epub+zip,text/plain,text/markdown"
+            multiple
+          >
+        </nav>
+      </div>
+    </header>
+
+    <!-- Gentle 20-min Goal Reached Banner (Strictly manual GroveDay sync) -->
+    <div id="shelf-goal-banner" class="shelf-goal-banner hidden" role="status">
+      <div class="goal-banner-inner">
+        <div class="goal-banner-copy">
+          <span class="goal-banner-icon" aria-hidden="true">🍂</span>
+          <span id="shelf-goal-text">今日已静心阅读 20 分钟，达成森屿种树目标！</span>
+        </div>
+        <div class="goal-banner-actions">
+          <button type="button" id="btn-banner-sync-grove" class="btn-wood-sm">同步到森屿</button>
+          <button type="button" id="btn-banner-dismiss" class="icon-dismiss-btn" aria-label="关闭提示">×</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="shelf-main" role="main">
+      <!-- Compact Shelf Toolbar (shown when 1+ books exist) -->
+      <section id="shelf-toolbar" class="shelf-toolbar hidden" aria-label="书架筛选与排序">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.5"/>
+            <path d="M13.2 13.2 16.8 16.8"/>
+          </svg>
+          <input
+            type="search"
+            id="shelf-search-input"
+            class="search-input"
+            placeholder="搜索书架中的书名或作者…"
+            autocomplete="off"
+            aria-label="搜索本地书籍"
+          >
+          <button type="button" id="btn-clear-search" class="search-clear-btn hidden" aria-label="清空搜索">×</button>
+        </div>
+
+        <div class="toolbar-controls">
+          <div class="filter-pills" id="shelf-filter-pills" role="tablist" aria-label="按阅读状态筛选">
+            <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">全部 <span class="pill-count" data-count="all">0</span></button>
+            <button type="button" class="filter-pill" data-filter="reading" role="tab" aria-selected="false">在读 <span class="pill-count" data-count="reading">0</span></button>
+            <button type="button" class="filter-pill" data-filter="finished" role="tab" aria-selected="false">已读完 <span class="pill-count" data-count="finished">0</span></button>
+            <button type="button" class="filter-pill" data-filter="cloud" role="tab" aria-selected="false">仅云端 <span class="pill-count" data-count="cloud">0</span></button>
+          </div>
+
+          <label class="sort-wrap" for="shelf-sort-select">
+            <span class="sort-label">排序</span>
+            <select id="shelf-sort-select" class="sort-select" aria-label="书籍排序方式">
+              <option value="recent">最近阅读</option>
+              <option value="added">添加时间</option>
+              <option value="title">书名</option>
+              <option value="progress">阅读进度</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- Responsive Bookshelf Grid -->
+      <section id="bookshelf-grid" class="bookshelf-grid hidden" aria-label="个人书架"></section>
+
+      <!-- Filter / Search Empty Match State -->
+      <section id="shelf-no-match" class="empty-match-state hidden" aria-live="polite">
+        <p class="empty-match-title">没有找到符合条件的书籍</p>
+        <p class="empty-match-desc">尝试换个关键词，或切换回「全部」查看书架中的所有藏书。</p>
+        <button type="button" id="btn-reset-filters" class="btn-secondary">显示全部书籍</button>
+      </section>
+
+      <!-- Serene Empty Shelf State (0 Books) -->
+      <section id="empty-shelf-state" class="empty-shelf-state" aria-label="空白书架引导">
+        <div class="empty-shelf-card">
+          <div class="empty-illustration" aria-hidden="true">
+            <svg viewBox="0 0 180 120" width="164" height="110" fill="none">
+              <ellipse cx="90" cy="102" rx="64" ry="10" fill="rgba(78, 128, 91, 0.10)"/>
+              <path d="M32 34C32 30.7 34.7 28 38 28H79C84.5 28 89 32.5 89 38V92C89 88.7 85.6 86 81.5 86H38C34.7 86 32 83.3 32 80V34Z" fill="#fffdf8" stroke="#c8d3c6" stroke-width="1.8"/>
+              <path d="M148 34C148 30.7 145.3 28 142 28H101C95.5 28 91 32.5 91 38V92C91 88.7 94.4 86 98.5 86H142C145.3 86 148 83.3 148 80V34Z" fill="#fffdf8" stroke="#c8d3c6" stroke-width="1.8"/>
+              <path d="M90 36V92" stroke="#d7cebd" stroke-width="1.6"/>
+              <path d="M44 45H76M44 55H73M44 65H68M104 45H136M104 55H132M104 65H124" stroke="#dde3da" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M107 14C116 14 123 20.5 123 29C115 30.2 108.5 34 104 39.5C101 30.8 101.8 21.5 107 14Z" fill="#e0ad38"/>
+              <path d="M104 39.5C108 32 113 26.5 119 21.5" stroke="#b88240" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M62 21C66.5 18 71.5 19.5 74 23.5C70 25.5 66.5 28 64 31C61.8 27.2 61 23.8 62 21Z" fill="#73ad54" opacity="0.82"/>
+            </svg>
+          </div>
+          <h1 class="empty-title">一方静页，安放你的私人书房</h1>
+          <p class="empty-subtitle">
+            支持本地离线阅读 EPUB、TXT（含 GBK 编码识别）与 Markdown。<br>
+            纯净无广告、不设网络搜书，你的藏书与划线笔记始终归你所有。
+          </p>
+          <div class="empty-primary-cta">
+            <button type="button" id="btn-empty-import" class="btn-primary btn-lg">
+              <svg class="btn-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M10 4v12M4 10h12"/>
+              </svg>
+              选择 EPUB / TXT / Markdown 导入
+            </button>
+          </div>
+          <div class="empty-links">
+            <button type="button" id="btn-empty-guide" class="link-btn">导入与合法找书说明</button>
+            <span class="empty-link-dot" aria-hidden="true">·</span>
+            <button type="button" id="btn-empty-sync" class="link-btn">连接云同步恢复书架</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Desktop Drag-and-Drop Overlay -->
+    <div id="drop-overlay" class="drop-overlay hidden" aria-hidden="true">
+      <div class="drop-overlay-card">
+        <div class="drop-overlay-icon">📖</div>
+        <div class="drop-overlay-title">松开即可导入电子书</div>
+        <div class="drop-overlay-sub">支持 .epub · .txt · .md，可一次拖入多本</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Floating Book Action Menu -->
+  <div id="book-action-menu" class="book-action-menu hidden" role="menu" aria-label="书籍操作菜单"></div>
+
+  <!-- ================================
+       Dedicated Reader Mount Container
+       ================================ -->
+  <section id="reader-view" class="reader-view hidden" aria-label="电子书阅读界面"></section>
+
+  <!-- ================================
+       Modal 1: 同步到森屿（GroveDay）
+       ================================ -->
+  <div id="modal-groveday" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-groveday-title">
+    <div class="modal-card modal-md">
+      <div class="modal-head">
+        <div class="modal-title-group">
+          <span class="modal-title-icon" aria-hidden="true">🌿</span>
+          <h2 id="modal-groveday-title" class="modal-title">同步今日阅读到森屿</h2>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-groveday" aria-label="关闭弹窗">×</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Today's Local Reading Summary -->
+        <div class="gd-today-summary">
+          <div class="gd-summary-left">
+            <div class="gd-summary-label">栖页今日有效阅读</div>
+            <div class="gd-summary-value">
+              <strong id="gd-today-minutes-val">0</strong>
+              <span class="gd-summary-unit">分钟</span>
+              <span class="gd-summary-goal">/ 目标 <span id="gd-goal-minutes-val">20</span> 分钟</span>
+            </div>
+            <div id="gd-today-books-row" class="gd-books-chips"></div>
+          </div>
+          <div class="gd-summary-right">
+            <span id="gd-synced-status-badge" class="sync-badge badge-local">今日未同步</span>
+          </div>
+        </div>
+
+        <!-- Inline Bridge Setup (shown when not configured or editing config) -->
+        <div id="groveday-setup-section" class="gd-setup-box hidden">
+          <div class="gd-setup-head">配置森屿（GroveDay）联动</div>
+          <p class="field-hint">仅在您手动点击确认时，将今日阅读时长写入您的森屿私有 Gist（<code>groveday-forest-sync.json</code>），不会自动写入。</p>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="gd-reuse-gist" checked>
+            <span>复用栖页 GitHub Gist 密钥（推荐）</span>
+          </label>
+          <p id="gd-reuse-hint" class="field-hint-sm"></p>
+
+          <div id="gd-independent-token-row" class="form-row hidden">
+            <label class="field-label" for="gd-token-input">森屿 GitHub Personal Access Token（需 <code>gist</code> 权限）</label>
+            <div class="input-with-eye">
+              <input type="password" id="gd-token-input" class="input-text" placeholder="ghp_... 或 github_pat_..." autocomplete="off">
+              <button type="button" class="eye-btn" data-toggle-eye="gd-token-input">显示</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="field-label" for="gd-passphrase-input">森屿端到端加密暗号（AES-256-GCM，若森屿未开启加密可留空）</label>
+            <div class="input-with-eye">
+              <input type="password" id="gd-passphrase-input" class="input-text" placeholder="输入在森屿设置的同步暗号" autocomplete="off">
+              <button type="button" class="eye-btn" data-toggle-eye="gd-passphrase-input">显示</button>
+            </div>
+          </div>
+
+          <div id="gd-setup-error" class="sync-error-box hidden"></div>
+
+          <div class="modal-footer-inline">
+            <button type="button" id="btn-gd-cancel-edit" class="btn-secondary hidden">返回预览</button>
+            <button type="button" id="btn-gd-save-preview" class="btn-primary">保存配置并读取森屿记录</button>
+          </div>
+        </div>
+
+        <!-- Live Sync Preview & Manual Confirm Section -->
+        <div id="groveday-sync-section" class="gd-sync-box hidden">
+          <div id="gd-preview-loading" class="loading-box hidden">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>正在从森屿私有 Gist 读取今日记录…</span>
+          </div>
+
+          <div id="gd-preview-error" class="sync-error-box hidden"></div>
+
+          <div id="gd-preview-content" class="hidden">
+            <div id="gd-existing-record-box" class="gd-existing-box"></div>
+
+            <div class="form-row">
+              <label class="field-label" for="gd-sync-minutes">同步到森屿的今日阅读时长（分钟）</label>
+              <div class="gd-minutes-input-row">
+                <input type="number" id="gd-sync-minutes" class="input-text gd-num-input" min="1" max="1440" step="1" value="20">
+                <span class="gd-input-suffix">分钟</span>
+                <span id="gd-minutes-hint" class="gd-minutes-hint"></span>
+              </div>
+            </div>
+
+            <!-- Visual Indicator: 银杏树 vs 破土嫩芽 -->
+            <div id="gd-growth-preview" class="gd-growth-card growth-ginkgo">
+              <div class="gd-growth-icon" id="gd-growth-icon" aria-hidden="true">🌳</div>
+              <div class="gd-growth-info">
+                <div class="gd-growth-title" id="gd-growth-title">将长成一棵「银杏树」</div>
+                <div class="gd-growth-sub" id="gd-growth-sub">达到每日 20 分钟目标，森屿林地将收获完整银杏树。</div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label class="field-label" for="gd-sync-note">阅读记录备注（可自由编辑，将保留在森屿日记中）</label>
+              <textarea id="gd-sync-note" class="input-textarea" rows="2" placeholder="例如：阅读《瓦尔登湖》"></textarea>
+            </div>
+
+            <p class="gd-safety-note">
+              安全承诺：仅更新今日「阅读」习惯条目，完整保留森屿中的运动、睡眠等其他记录及历史林地。
+            </p>
+          </div>
+
+          <div id="gd-sync-error" class="sync-error-box hidden"></div>
+
+          <div class="modal-footer modal-footer-between">
+            <div class="footer-left-actions">
+              <button type="button" id="btn-gd-edit-config" class="btn-ghost-sm">修改联动配置</button>
+              <button type="button" id="btn-gd-refresh-preview" class="btn-ghost-sm">重新读取</button>
+            </div>
+            <div class="footer-right-actions">
+              <button type="button" class="btn-secondary" data-close-modal="modal-groveday">取消</button>
+              <button type="button" id="btn-gd-confirm-sync" class="btn-primary">确认同步到森屿</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================
+       Modal 2: 多设备云同步与私有书库
+       ================================ -->
+  <div id="modal-sync" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-sync-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <div class="modal-title-group">
+          <span class="modal-title-icon" aria-hidden="true">☁️</span>
+          <h2 id="modal-sync-title" class="modal-title">多设备云同步与私有书库</h2>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-sync" aria-label="关闭弹窗">×</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist" aria-label="云同步配置分类">
+        <button type="button" class="modal-tab active" data-sync-tab="gist" role="tab" aria-selected="true">进度与笔记 (Gist)</button>
+        <button type="button" class="modal-tab" data-sync-tab="repo" role="tab" aria-selected="false">私有电子书库 (Repo)</button>
+        <button type="button" class="modal-tab" data-sync-tab="backup" role="tab" aria-selected="false">森屿联动与备份</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tab A: Gist Progress & Notes Sync -->
+        <div id="sync-tab-gist" class="sync-tab-pane">
+          <div class="section-head-row">
+            <div class="section-title">阅读进度、书签与划线笔记（GitHub 私有 Gist）</div>
+            <span id="gist-status-badge" class="sync-badge badge-local">未连接</span>
+          </div>
+
+          <p class="privacy-note">
+            在您的个人 GitHub 账号下保存私有 Gist（<code>groveread-library-sync.json</code>），支持 iPhone、iPad 与电脑无缝合并阅读进度、划线笔记与每日统计；支持可选 AES-256-GCM 端到端加密。
+          </p>
+
+          <details class="sync-guide-details">
+            <summary>1 分钟获取 GitHub Gist Token 指南（可直接复用森屿密钥）</summary>
+            <ol class="sync-guide-steps">
+              <li>如果您已为森屿（GroveDay）创建过具有 <code>gist</code> 权限的 Token，可直接粘贴复用，两者使用不同文件名互不干扰。</li>
+              <li>或打开 GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token，仅勾选 <code>gist</code> 一项权限。</li>
+              <li>密钥仅保存在当前设备浏览器本地（<code>localStorage</code>），不会上传到任何第三方服务器。</li>
+            </ol>
+          </details>
+
+          <div id="gist-connected-box" class="sync-connected-box hidden">
+            <div class="sync-connected-head">
+              <div>
+                <div id="gist-meta-line" class="sync-meta-line">已连接私有 Gist</div>
+                <div id="gist-meta-sub" class="sync-meta-sub">上次同步：刚刚</div>
+              </div>
+              <a id="gist-open-link" class="btn-secondary-sm hidden" href="#" target="_blank" rel="noopener noreferrer">查看 Gist</a>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="field-label" for="gist-token-input">GitHub Token（需 <code>gist</code> 权限）</label>
+            <div class="input-with-eye">
+              <input type="password" id="gist-token-input" class="input-text" placeholder="ghp_... 或 github_pat_..." autocomplete="off">
+              <button type="button" class="eye-btn" data-toggle-eye="gist-token-input">显示</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="field-label" for="gist-passphrase-input">端到端加密暗号（可选，留空则以私密明文存储）</label>
+            <div class="input-with-eye">
+              <input type="password" id="gist-passphrase-input" class="input-text" placeholder="所有设备需填写相同暗号以解密" autocomplete="off">
+              <button type="button" class="eye-btn" data-toggle-eye="gist-passphrase-input">显示</button>
+            </div>
+          </div>
+
+          <div id="gist-error-box" class="sync-error-box hidden"></div>
+
+          <div class="sync-btn-row">
+            <button type="button" id="btn-gist-connect" class="btn-primary">连接并同步</button>
+            <button type="button" id="btn-gist-sync-now" class="btn-secondary hidden">立即同步</button>
+            <button type="button" id="btn-gist-disconnect" class="btn-danger-ghost hidden">断开连接</button>
+          </div>
+        </div>
+
+        <!-- Tab B: Private GitHub Repo Ebook Cloud Library -->
+        <div id="sync-tab-repo" class="sync-tab-pane hidden">
+          <div class="section-head-row">
+            <div class="section-title">电子书本体云书库（个人私有 GitHub 仓库）</div>
+            <span id="repo-status-badge" class="sync-badge badge-local">未连接</span>
+          </div>
+
+          <div class="safety-callout">
+            <span class="safety-callout-icon" aria-hidden="true">🛡️</span>
+            <div class="safety-callout-text">
+              <strong>强安全护栏：</strong>连接与上传前程序会自动调用 GitHub API 校验目标仓库必须为 <strong>Private（私有）</strong>，公开仓库将被直接拦截拒绝；单本电子书上限 <strong>20 MB</strong>，超出时仅保留本机离线阅读。
+            </div>
+          </div>
+
+          <details class="sync-guide-details">
+            <summary>如何创建专属私有书库与最小权限 Fine-grained PAT</summary>
+            <ol class="sync-guide-steps">
+              <li>在 GitHub 新建一个 <strong>Private</strong> 仓库（例如 <code>my-private-books</code>），勾选初始化 README（默认分支 <code>main</code>）。</li>
+              <li>进入 GitHub → Developer settings → Personal access tokens → <strong>Fine-grained tokens</strong> → Generate new token。</li>
+              <li>Repository access 选 <strong>Only select repositories</strong> 并仅勾选你的私有书库；Repository permissions 中仅授予 <code>Contents: Read and write</code>（和默认 Metadata Read-only）。</li>
+            </ol>
+          </details>
+
+          <div id="repo-connected-box" class="sync-connected-box hidden">
+            <div class="sync-meta-line" id="repo-meta-line">已连接私有仓库</div>
+            <div class="sync-meta-sub" id="repo-meta-sub">已校验 Private · 上次同步：—</div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label class="field-label" for="repo-slug-input">私有仓库（<code>owner/repo</code>）</label>
+              <input type="text" id="repo-slug-input" class="input-text" placeholder="例如 yourname/my-private-books" autocomplete="off">
+            </div>
+            <div class="form-row">
+              <label class="field-label" for="repo-branch-input">分支名（默认 main）</label>
+              <input type="text" id="repo-branch-input" class="input-text" placeholder="main" value="main" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="field-label" for="repo-token-input">Fine-grained PAT（仅授权该私有仓库的 Contents 读写）</label>
+            <div class="input-with-eye">
+              <input type="password" id="repo-token-input" class="input-text" placeholder="github_pat_..." autocomplete="off">
+              <button type="button" class="eye-btn" data-toggle-eye="repo-token-input">显示</button>
+            </div>
+          </div>
+
+          <div id="repo-error-box" class="sync-error-box hidden"></div>
+
+          <div class="sync-btn-row">
+            <button type="button" id="btn-repo-connect" class="btn-primary">校验并连接私有仓库</button>
+            <button type="button" id="btn-repo-verify" class="btn-secondary hidden">重新校验私有性</button>
+            <button type="button" id="btn-repo-list-sync" class="btn-secondary hidden">拉取云端书单</button>
+            <button type="button" id="btn-repo-disconnect" class="btn-danger-ghost hidden">断开连接</button>
+          </div>
+        </div>
+
+        <!-- Tab C: GroveDay Bridge Config & Local Backup -->
+        <div id="sync-tab-backup" class="sync-tab-pane hidden">
+          <div class="section-card-flat">
+            <div class="section-head-row">
+              <div class="section-title">森屿（GroveDay）联动配置</div>
+              <span id="tab-gd-badge" class="sync-badge badge-local">未配置</span>
+            </div>
+            <p class="privacy-note">
+              手动将栖页今日阅读时长同步至森屿的「阅读」习惯。阅读满 20 分钟将在森屿长成银杏树，未满则记录破土嫩芽。
+            </p>
+            <label class="checkbox-row">
+              <input type="checkbox" id="tab-gd-reuse-gist" checked>
+              <span>复用栖页 GitHub Gist 密钥</span>
+            </label>
+            <div id="tab-gd-token-row" class="form-row hidden">
+              <label class="field-label" for="tab-gd-token-input">森屿独立 GitHub Token（<code>gist</code> 权限）</label>
+              <div class="input-with-eye">
+                <input type="password" id="tab-gd-token-input" class="input-text" placeholder="ghp_... 或 github_pat_..." autocomplete="off">
+                <button type="button" class="eye-btn" data-toggle-eye="tab-gd-token-input">显示</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label class="field-label" for="tab-gd-passphrase-input">森屿端到端加密暗号（可选）</label>
+              <div class="input-with-eye">
+                <input type="password" id="tab-gd-passphrase-input" class="input-text" placeholder="与森屿中设置的加密暗号一致" autocomplete="off">
+                <button type="button" class="eye-btn" data-toggle-eye="tab-gd-passphrase-input">显示</button>
+              </div>
+            </div>
+            <div class="sync-btn-row">
+              <button type="button" id="btn-tab-gd-save" class="btn-primary">保存森屿配置</button>
+              <button type="button" id="btn-tab-gd-open-sync" class="btn-secondary">打开今日同步预览</button>
+            </div>
+          </div>
+
+          <div class="section-card-flat">
+            <div class="section-title">本地 JSON 数据备份与恢复</div>
+            <p class="privacy-note">
+              导出或恢复书籍元数据、阅读进度、书签、划线笔记、阅读日志与阅读器偏好设置（不含原始电子书二进制文件）。
+            </p>
+            <div class="backup-actions">
+              <button type="button" id="btn-backup-export" class="btn-secondary">导出本地备份 (.json)</button>
+              <button type="button" id="btn-backup-import-merge" class="btn-secondary">合并导入备份</button>
+              <button type="button" id="btn-backup-import-replace" class="btn-danger-ghost">覆盖导入备份</button>
+              <input type="file" id="backup-file-input" class="hidden" accept=".json,application/json">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================
+       Modal 3: 阅读统计
+       ================================ -->
+  <div id="modal-stats" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-stats-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <div class="modal-title-group">
+          <span class="modal-title-icon" aria-hidden="true">📊</span>
+          <h2 id="modal-stats-title" class="modal-title">阅读统计</h2>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-stats" aria-label="关闭弹窗">×</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- KPI Cards -->
+        <div class="stats-kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">今日阅读</div>
+            <div class="kpi-value" id="kpi-today-val">0 分钟</div>
+            <div class="kpi-sub" id="kpi-today-sub">目标 20 分钟</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">连续达标</div>
+            <div class="kpi-value" id="kpi-streak-val">0 天</div>
+            <div class="kpi-sub" id="kpi-streak-sub">最长连续 0 天</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">累计阅读</div>
+            <div class="kpi-value" id="kpi-total-val">0 分钟</div>
+            <div class="kpi-sub">有效活跃阅读统计</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">书架藏书</div>
+            <div class="kpi-value" id="kpi-books-val">0 本</div>
+            <div class="kpi-sub" id="kpi-books-sub">已读完 0 本</div>
+          </div>
+        </div>
+
+        <!-- Monthly Reading Calendar Heatmap -->
+        <div class="section-card-flat">
+          <div class="calendar-header">
+            <button type="button" id="btn-cal-prev" class="cal-nav-btn" aria-label="上一个月">‹</button>
+            <div id="stats-cal-label" class="section-title">2026年12月</div>
+            <button type="button" id="btn-cal-next" class="cal-nav-btn" aria-label="下一个月">›</button>
+          </div>
+          <div id="stats-cal-weekdays" class="cal-weekdays" aria-hidden="true">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+          </div>
+          <div id="stats-cal-grid" class="cal-grid" aria-label="月度阅读热力图"></div>
+          <div class="cal-legend">
+            <span>悬停或轻点日期可查看当日阅读时长</span>
+            <span class="cal-legend-scale" aria-hidden="true">
+              <span>少</span>
+              <i class="legend-swatch lvl-0"></i>
+              <i class="legend-swatch lvl-1"></i>
+              <i class="legend-swatch lvl-2"></i>
+              <i class="legend-swatch lvl-3"></i>
+              <i class="legend-swatch lvl-4"></i>
+              <span>多</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Recent 14-day SVG Bar/Trend Chart -->
+        <div class="section-card-flat">
+          <div class="section-head-row">
+            <div class="section-title">近 14 天阅读趋势</div>
+            <span class="chart-legend-note">虚线为每日 <span id="stats-chart-goal">20</span> 分钟目标</span>
+          </div>
+          <div id="stats-14d-chart" class="trend-chart-wrap" aria-label="近14天阅读时长柱状图"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================
+       Modal 4: 导入与合法找书说明
+       ================================ -->
+  <div id="modal-guide" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-guide-title">
+    <div class="modal-card modal-md">
+      <div class="modal-head">
+        <div class="modal-title-group">
+          <span class="modal-title-icon" aria-hidden="true">📖</span>
+          <h2 id="modal-guide-title" class="modal-title">导入与合法找书说明</h2>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-guide" aria-label="关闭弹窗">×</button>
+      </div>
+
+      <div class="modal-body guide-body">
+        <div class="guide-section">
+          <h3 class="guide-heading">1. 如何导入电子书（EPUB / TXT / Markdown）</h3>
+          <ul class="guide-list">
+            <li><strong>iPhone / iPad：</strong>在 Safari 打开栖页（建议点底部分享按钮 →「添加到主屏幕」以获得全屏离线体验）。点击右上角「导入电子书」，从系统「文件」App、iCloud Drive 或隔空投送（AirDrop）接收的文件中选取，支持一次多选。</li>
+            <li><strong>电脑桌面：</strong>直接将 <code>.epub</code>、<code>.txt</code> 或 <code>.md</code> 文件拖入书架页面任意位置，或点击「导入电子书」。TXT 自动识别 UTF-8 与 GBK/GB18030 中文编码并智能切分章节。</li>
+          </ul>
+        </div>
+
+        <div class="guide-section">
+          <h3 class="guide-heading">2. 推荐合法、无 DRM 的电子书来源</h3>
+          <div class="source-cards">
+            <a class="source-card" href="https://standardebooks.org" target="_blank" rel="noopener noreferrer">
+              <strong>Standard Ebooks</strong>
+              <span>精校精排的英文公版名著 EPUB，免费且排版优雅。</span>
+            </a>
+            <a class="source-card" href="https://www.gutenberg.org" target="_blank" rel="noopener noreferrer">
+              <strong>Project Gutenberg</strong>
+              <span>全球历史最悠久的多语种公版书库，涵盖海量经典。</span>
+            </a>
+            <a class="source-card" href="https://zh.wikisource.org" target="_blank" rel="noopener noreferrer">
+              <strong>维基文库（Wikisource）</strong>
+              <span>社区整理的中文古籍、诗词与公版现代文学作品。</span>
+            </a>
+            <a class="source-card" href="https://ctext.org/zhs" target="_blank" rel="noopener noreferrer">
+              <strong>中国哲学书电子化计划（ctext）</strong>
+              <span>开放检索与阅读的中国传世典籍与先秦两汉文献。</span>
+            </a>
+          </div>
+          <p class="guide-note-inline">
+            此外，也可导入您在正版无 DRM 书店购买的电子书、高校/公共图书馆合法数字资源，或自己编写的 Markdown / TXT 文稿。
+          </p>
+        </div>
+
+        <div class="guide-section guide-privacy-box">
+          <h3 class="guide-heading">3. 隐私与版权提醒</h3>
+          <p>
+            栖页坚持纯净私人书架理念，不内置网络搜书或盗版聚合源；请远离来路不明的盗版下载站与诱导弹窗。您导入的所有电子书默认仅保留在当前设备本地，如启用云书库同步，程序会在上传前强制校验仓库为您的个人 <strong>Private</strong> 私有仓库，保障隐私与合规。
+          </p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-guide-import-now" class="btn-primary">立即导入电子书</button>
+          <button type="button" class="btn-secondary" data-close-modal="modal-guide">知道了</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Exact Script Load Order -->
+  <script src="./src/js/models.js"></script>
+  <script src="./src/js/storage.js"></script>
+  <script src="./src/js/crypto.js"></script>
+  <script src="./src/js/zip.js"></script>
+  <script src="./src/js/parser-epub.js"></script>
+  <script src="./src/js/parser-txt.js"></script>
+  <script src="./src/js/book-engine.js"></script>
+  <script src="./src/js/timer.js"></script>
+  <script src="./src/js/stats.js"></script>
+  <script src="./src/js/sync-gist.js"></script>
+  <script src="./src/js/sync-repo.js"></script>
+  <script src="./src/js/sync-groveday.js"></script>
+  <script src="./src/js/reader-view.js"></script>
+  <script src="./src/js/app.js"></script>
+</body>
+</html>

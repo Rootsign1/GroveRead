@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="栖页 GroveRead 图标">
+  <defs>
+    <linearGradient id="forestBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5a8e68"/>
+      <stop offset="55%" stop-color="#4e805b"/>
+      <stop offset="100%" stop-color="#3b6546"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="28%" cy="22%" r="65%">
+      <stop offset="0%" stop-color="#f5f1e7" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#f5f1e7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pageLeft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#faf6ec"/>
+      <stop offset="78%" stop-color="#f5f1e7"/>
+      <stop offset="100%" stop-color="#e3d8c3"/>
+    </linearGradient>
+    <linearGradient id="pageRight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e3d8c3"/>
+      <stop offset="22%" stop-color="#f5f1e7"/>
+      <stop offset="100%" stop-color="#fbf8f0"/>
+    </linearGradient>
+    <linearGradient id="coverBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#35563f"/>
+      <stop offset="100%" stop-color="#253e2c"/>
+    </linearGradient>
+    <linearGradient id="ginkgoGold" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#f6cf5e"/>
+      <stop offset="52%" stop-color="#e0ad38"/>
+      <stop offset="100%" stop-color="#c68d21"/>
+    </linearGradient>
+    <linearGradient id="ribbonGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e7b844"/>
+      <stop offset="100%" stop-color="#c68e26"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Forest green rounded tile -->
+  <rect width="512" height="512" rx="112" fill="url(#forestBg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#sunGlow)"/>
+  <rect x="20" y="20" width="472" height="472" rx="94" fill="none" stroke="#f5f1e7" stroke-opacity="0.14" stroke-width="3"/>
+
+  <!-- Soft shadow beneath open book -->
+  <ellipse cx="256" cy="384" rx="164" ry="24" fill="#1d3423" opacity="0.34"/>
+
+  <!-- Hardcover backing peeking beneath pages -->
+  <path d="M 88 208 C 138 192, 206 196, 256 224 C 306 196, 374 192, 424 208 L 424 364 C 372 348, 306 352, 256 380 C 206 352, 140 348, 88 364 Z" fill="url(#coverBack)"/>
+
+  <!-- Stacked cream paper edges -->
+  <path d="M 98 350 C 148 334, 208 338, 256 366 C 304 338, 364 334, 414 350 L 414 360 C 364 344, 304 348, 256 376 C 208 348, 148 344, 98 360 Z" fill="#dfd4bc"/>
+
+  <!-- Left open page -->
+  <path d="M 102 194 C 150 180, 210 184, 256 214 L 256 362 C 210 334, 150 330, 102 344 Z" fill="url(#pageLeft)" stroke="#d9ccb2" stroke-width="2"/>
+
+  <!-- Right open page -->
+  <path d="M 410 194 C 362 180, 302 184, 256 214 L 256 362 C 302 334, 362 330, 410 344 Z" fill="url(#pageRight)" stroke="#d9ccb2" stroke-width="2"/>
+
+  <!-- Subtle editorial text lines on left page -->
+  <g stroke="#bdae91" stroke-width="5.5" stroke-linecap="round" opacity="0.62">
+    <path d="M 128 228 C 162 221, 196 224, 228 236" fill="none"/>
+    <path d="M 128 252 C 162 245, 198 248, 232 261" fill="none"/>
+    <path d="M 128 276 C 162 269, 198 272, 232 285" fill="none"/>
+    <path d="M 128 300 C 158 294, 188 296, 214 305" fill="none"/>
+  </g>
+
+  <!-- Subtle typography lines on lower right page -->
+  <g stroke="#bdae91" stroke-width="5" stroke-linecap="round" opacity="0.45">
+    <path d="M 284 288 C 318 276, 354 273, 384 280" fill="none"/>
+    <path d="M 284 312 C 314 302, 344 299, 370 304" fill="none"/>
+  </g>
+
+  <!-- Center spine crease -->
+  <line x1="256" y1="214" x2="256" y2="364" stroke="#c3b497" stroke-width="2.5"/>
+
+  <!-- Golden silk bookmark ribbon extending from spine bottom -->
+  <path d="M 248 214 L 264 214 L 264 398 L 256 386 L 248 398 Z" fill="url(#ribbonGold)" opacity="0.92"/>
+
+  <!-- Authentic fan-shaped Golden Ginkgo leaf bookmark tucked into top spine -->
+  <g transform="translate(274, 216) rotate(14)">
+    <!-- Soft shadow onto paper -->
+    <path d="M 0 0 C -34 -12, -62 -28, -74 -54 C -74 -84, -36 -104, -5 -80 L 0 -64 L 5 -80 C 36 -104, 74 -84, 74 -54 C 62 -28, 34 -12, 0 0 Z" fill="#3a4c38" opacity="0.18" transform="translate(5, 8)"/>
+    <!-- Delicate curved petiole stem -->
+    <path d="M 0 -2 C -2 18, -8 34, -18 48" fill="none" stroke="#b98321" stroke-width="6" stroke-linecap="round"/>
+    <!-- Classic wide fan-shaped bilobed ginkgo blade -->
+    <path d="M 0 0 C -34 -12, -62 -28, -74 -54 C -74 -84, -36 -104, -5 -80 L 0 -64 L 5 -80 C 36 -104, 74 -84, 74 -54 C 62 -28, 34 -12, 0 0 Z" fill="url(#ginkgoGold)" stroke="#b98321" stroke-width="2.5" stroke-linejoin="round"/>
+    <!-- Radiating golden leaf veins -->
+    <g stroke="#fae39c" stroke-width="2.5" stroke-linecap="round" opacity="0.78" fill="none">
+      <path d="M 0 -6 C -18 -26, -34 -44, -50 -62"/>
+      <path d="M 0 -6 C -9 -30, -17 -52, -24 -74"/>
+      <path d="M 0 -6 C 9 -30, 17 -52, 24 -74"/>
+      <path d="M 0 -6 C 18 -26, 34 -44, 50 -62"/>
+    </g>
+  </g>
+</svg>

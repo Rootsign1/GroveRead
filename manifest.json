@@ -1,0 +1,28 @@
+{
+  "name": "栖页 · GroveRead 个人森系阅读器",
+  "short_name": "栖页",
+  "description": "零构建、零广告的森系纸书感个人阅读器，支持 EPUB / TXT / Markdown 离线阅读、私有 GitHub 跨设备同步，并与森屿（GroveDay）联动种下阅读银杏树。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f1e7",
+  "theme_color": "#4e805b",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
