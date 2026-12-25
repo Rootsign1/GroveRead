@@ -657,18 +657,25 @@
         GroveRead.GistSync.scheduleSync();
       }
 
-      // Auto-upload to verified Private GitHub Repo if configured & <= 20MB
+      // Auto-upload to verified Private GitHub Repo SEQUENTIALLY (avoids GitHub branch HTTP 409 race)
       if (GroveRead.RepoSync && GroveRead.RepoSync.isConfigured()) {
-        for (let i = 0; i < importedMetas.length; i++) {
-          const item = importedMetas[i];
-          if (item.buffer.byteLength > maxBytes) {
-            showToast(`《${item.meta.title}》超过 20 MB，仅保留本机离线阅读，进度与笔记仍可同步。`, 'warn');
-            continue;
+        (async () => {
+          let uploadedAny = false;
+          for (let i = 0; i < importedMetas.length; i++) {
+            const item = importedMetas[i];
+            if (item.buffer.byteLength > maxBytes) {
+              showToast(`《${item.meta.title}》超过 20 MB，仅保留本机离线阅读，进度与笔记仍可同步。`, 'warn');
+              continue;
+            }
+            if (!item.meta.cloudPath) {
+              const ok = await uploadBookBufferSilent(item.meta, item.buffer).catch(() => false);
+              if (ok) uploadedAny = true;
+            }
           }
-          if (!item.meta.cloudPath) {
-            uploadBookBufferSilent(item.meta, item.buffer).catch(() => {});
+          if (uploadedAny && GroveRead.GistSync && GroveRead.GistSync.isConfigured()) {
+            GroveRead.GistSync.syncNow('auto').catch(() => {});
           }
-        }
+        })();
       }
     } else if (skippedCount === 0) {
       showToast('未导入任何电子书。', 'warn');
@@ -693,8 +700,10 @@
       if (GroveRead.GistSync && GroveRead.GistSync.isConfigured()) {
         GroveRead.GistSync.scheduleSync();
       }
+      return true;
     } catch (err) {
       showToast(`私有书库上传未完成：${(err && err.message) || '请稍后重试'}`, 'error');
+      return false;
     } finally {
       state.uploadingIds.delete(bookMeta.id);
       await reloadLibrary();
@@ -727,9 +736,9 @@
     await uploadBookBufferSilent(book, buffer);
   }
 
-  async function downloadBookFromPrivateRepo(bookId, openAfterDownload) {
+  async function downloadBookFromPrivateRepo(bookId, openAfterDownload, allowProbe) {
     const book = await GroveRead.Storage.getBook(bookId);
-    if (!book || !book.cloudPath) return null;
+    if (!book || (!book.cloudPath && !allowProbe)) return null;
 
     if (!GroveRead.RepoSync || !GroveRead.RepoSync.isConfigured()) {
       showToast('该书仅在云端，请先连接您的私有 GitHub 电子书仓库后再下载。', 'warn');
@@ -762,6 +771,10 @@
             latest.totalChars = parsed.meta.totalChars;
             latest.isCloudStub = false;
           } catch (e) {}
+        }
+        if (!latest.cloudPath) {
+          latest.cloudPath = `books/${latest.id}.${latest.format || 'epub'}`;
+          latest.cloudSyncedAt = new Date().toISOString();
         }
         latest.localCached = true;
         await GroveRead.Storage.saveBook(latest);
@@ -847,8 +860,12 @@
       if (book.cloudPath) {
         buffer = await downloadBookFromPrivateRepo(bookId, false);
         if (!buffer) return;
+      } else if (GroveRead.RepoSync && GroveRead.RepoSync.isConfigured()) {
+        // Probe deterministic path books/<id>.<ext> in case Gist hasn't synced cloudPath yet
+        buffer = await downloadBookFromPrivateRepo(bookId, false, true);
+        if (!buffer) return;
       } else {
-        showToast('本机缺少该书缓存文件，请重新导入电子书文件。', 'warn');
+        showToast('该书仅通过 Gist 同步了书目与进度，本机尚无电子书文件。请在原设备与本机绑定同一个「私有电子书库」同步书本体，或在本机重新导入该书。', 'warn');
         return;
       }
     }
@@ -1393,7 +1410,29 @@
         token
       });
       refreshSyncModalUI();
-      showToast('已通过 Private 安全校验并连接私有书库！', 'success');
+      showToast('已通过 Private 安全校验并连接私有书库！正在同步书库列表…', 'success');
+
+      // 1. Reconcile remote books already in the Private Repo
+      try {
+        await handleRepoListSync();
+      } catch (e) {}
+
+      // 2. Auto-upload any locally cached books (<=20MB) not yet uploaded to the Private Repo
+      const maxBytes = (GroveRead.Models && GroveRead.Models.MAX_CLOUD_BOOK_BYTES) || (20 * 1024 * 1024);
+      const currentBooks = await GroveRead.Storage.getAllBooks();
+      let uploadedAny = false;
+      for (let i = 0; i < currentBooks.length; i++) {
+        const b = currentBooks[i];
+        if (!b || b.cloudPath) continue;
+        const fileRec = await GroveRead.Storage.getBookFile(b.id);
+        const buf = fileRec && (fileRec.buffer || fileRec.data);
+        if (!buf || buf.byteLength === 0 || buf.byteLength > maxBytes) continue;
+        const ok = await uploadBookBufferSilent(b, buf).catch(() => false);
+        if (ok) uploadedAny = true;
+      }
+      if (uploadedAny && GroveRead.GistSync && GroveRead.GistSync.isConfigured()) {
+        GroveRead.GistSync.syncNow('auto').catch(() => {});
+      }
     } catch (err) {
       refreshSyncModalUI();
       showToast((err && err.message) || '连接私有仓库失败', 'error');

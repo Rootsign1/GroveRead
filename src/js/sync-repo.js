@@ -109,6 +109,7 @@
       this.status = this.isConfigured() ? 'idle' : 'disconnected';
       this.lastError = '';
       this.listeners = new Set();
+      this._writeQueue = Promise.resolve();
     }
 
     _loadConfig() {
@@ -359,7 +360,7 @@
       const encoded = encodeRepoPath(path);
       const apiPath = `/repos/${encodeURIComponent(creds.owner)}/${encodeURIComponent(creds.repo)}/contents/${encoded}?ref=${encodeURIComponent(creds.branch)}`;
       const res = await this._ghRequest(apiPath, { method: 'GET' });
-      if (res.status === 404) return null;
+      if (res.status === 404 || res.status === 409) return null;
       if (!res.ok) {
         this._throwForStatus(res, 'file');
       }
@@ -388,7 +389,14 @@
       return toExactArrayBuffer(bytes);
     }
 
-    async uploadBook(bookMeta, arrayBuffer) {
+    uploadBook(bookMeta, arrayBuffer) {
+      const task = () => this._uploadBookSerial(bookMeta, arrayBuffer);
+      const run = this._writeQueue.then(task, task);
+      this._writeQueue = run.catch(() => {});
+      return run;
+    }
+
+    async _uploadBookSerial(bookMeta, arrayBuffer) {
       if (!this.config || !this.config.owner || !this.config.repo || !this.config.token) {
         throw new Error('尚未配置私有电子书仓库，请先在云同步设置中连接。');
       }
@@ -651,7 +659,7 @@
         const res = await this._ghRequest(listPath, { method: 'GET' });
 
         let books = [];
-        if (res.status === 404) {
+        if (res.status === 404 || res.status === 409) {
           books = [];
         } else if (!res.ok) {
           this._throwForStatus(res, 'file');
