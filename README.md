@@ -2,7 +2,8 @@
 
 一款**零成本、零构建、零广告、离线优先**的森系个人电子书阅读器 PWA，适配电脑宽屏、iPad 横屏双页纸书与 iPhone 单手阅读；支持通过**个人私有 GitHub Gist / 私有 GitHub 仓库**跨设备同步阅读进度、批注笔记与电子书本体，并支持**手动一键联动「森屿（GroveDay）」**种下每日阅读银杏树。
 
-* **项目文档入口**：[AGENTS.md](AGENTS.md) · [完整设计与架构蓝图](work/design/design_plan.md) · [验证报告](results/verification_summary.md)
+* **在线访问地址（GitHub Pages）**：https://rootsign1.github.io/GroveRead/
+* **项目文档入口**：[HANDOFF.md](HANDOFF.md) · [AGENTS.md](AGENTS.md) · [完整设计与架构蓝图](work/design/design_plan.md) · [验证报告](results/verification_summary.md)
 
 ---
 

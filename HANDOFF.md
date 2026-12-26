@@ -20,9 +20,11 @@
   - 设计蓝图归档：`work/design/design_plan.md`
   - 独立验收报告：`results/verification_summary.md`
 - **仓库、分支、最后验证的提交**：
-  - 独立 Git 仓库位于项目根目录（`APP/.git`），远端 `origin` 为用户明确授权并创建的 `https://github.com/Rootsign1/GroveRead.git`（主分支 `main`，仅包含空白阅读器代码与脱敏文档）。
+  - 独立 Git 仓库位于项目根目录（`APP/.git`），远端 `origin` 为用户授权创建的公开仓库 `https://github.com/Rootsign1/GroveRead.git`（GitHub Pages 线上地址：`https://rootsign1.github.io/GroveRead/`；主分支 `main`，仅包含空白阅读器代码与脱敏文档）。
+  - 最新功能提交：`294cd4a`（串行化私有书库上传、连接后自动补传与移动端兜底拉取，`sw.js` 缓存版本 `groveread-cache-v2`）；首个发布提交：`e2b9c42`。
 - **同步状态、远端分支和本机独有材料**：
-  - 本地 `main` 已推送并与 `origin/main` 同步；目录内置 `.gitignore` 严格排除 `BOOK/`、`book/`、`books/`、`.epub`/`.pdf`/`.mobi`/`.azw3`/`.txt`/`.local.json`/`.env*`/`secrets/`，确保本机购买的电子书与个人凭据绝不进入代码仓库。
+  - 本地 `main` 与 `origin/main` 保持同步；目录内置 `.gitignore` 严格排除 `BOOK/`、`book/`、`books/`、`.epub`/`.pdf`/`.mobi`/`.azw3`/`.txt`/`.local.json`/`.env*`/`secrets/`，本机个人电子书（存放于本地 `BOOK/` 目录）与个人凭据绝不进入代码仓库。
+  - 注：Windows 本机开启系统代理时，Git 命令行推送需显式透传代理参数（如 `-c http.proxy=... -c https.proxy=...`）。
   - 用户后续配置的 GitHub Token、E2EE 暗号及导入电子书均仅存用户本机浏览器或个人私有 Gist/私有仓库，绝不进入程序仓库。
 
 ## 执行与协作记录
@@ -39,7 +41,11 @@
 
 ## 本轮改动
 
-- **从 0 到 1 完成「栖页 · GroveRead」PWA 全量源码、资源与文档交付**：
+- **线上多设备同步专项修复与真书验证（`294cd4a`）**：
+  - `src/js/sync-repo.js`、`src/js/app.js`、`sw.js`（升至 `groveread-cache-v2`）：新增 `_writeQueue` 串行写队列解决一次导入多本电子书并发 `PUT` 触发 GitHub `HTTP 409` 冲突的问题，兼容全新空仓库 `404/409`；连接/更新私有书库后自动对账远端列表并依次补传本机未上传的 `≤20 MB` 书籍且自动刷新 Gist；移动端打开缺缓存书籍时若已绑私有书库则按确定性路径 `books/<id>.<ext>` 兜底下载，未绑时给出清晰分层提示。
+  - 使用 4 本真实商业中文 EPUB（0.62–8.84 MB，含百万字书籍与内嵌图）在真实 Chrome 中实测解析：全部 4 本均在 `<300 ms` 内无报错解析，封面、目录与正文完整提取。
+  - 跨项目经验已沉淀至工作台新模块 [modules/app-design/READING.md](../../../modules/app-design/READING.md) 与 [HANDBOOK.md](../../../modules/app-design/HANDBOOK.md)。
+- **从 0 到 1 完成「栖页 · GroveRead」PWA 全量源码、资源与文档交付（`e2b9c42`）**：
   - 根目录：`index.html`、`manifest.json`、`sw.js`（22 项同源静态资源网络优先缓存，跳过跨源 `api.github.com`）、`.gitignore`、`AGENTS.md`、`README.md`、`HANDOFF.md`。
   - 源码：`src/css/{style,reader}.css`、`src/js/` 下全部 14 个零依赖模块化脚本、`src/scripts/start-local.{ps1,bat}`（默认端口 `8766`，回退 `8789`，含 11 种 UTF-8 MIME 与路径穿越 403 守卫）。
   - 图标：`assets/icons/icon.svg`、`assets/icons/apple-touch-icon.png`（180×180）、`assets/icons/icon-512.png`（512×512）。
@@ -68,12 +74,9 @@
 
 ## 下一步
 
-1. **本机试运行**：
-   - 双击 [`src/scripts/start-local.bat`](src/scripts/start-local.bat)（或命令行运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\src\scripts\start-local.ps1 -Port 8766`），在桌面浏览器访问 `http://localhost:8766/` 导入自己的 EPUB / TXT / Markdown 电子书体验书架、双页排版、划线批注与 20 分钟计时。
-2. **按需部署上线（仅在用户明确决定后执行）**：
-   - 如需在 iPhone / iPad 上跨设备使用，可先复核 `git status` 确认无任何书籍或密钥文件，再经用户明确授权初始化 Git 并推送空白阅读器代码至个人新建的 Public GitHub Pages 仓库，并在 iPhone / iPad Safari 执行「添加到主屏幕」验证冷启动。
-3. **配置三层私有云同步与森屿联动**：
-   - 在应用内打开「多设备云同步与私有书库」：
-     - **进度与笔记**：粘贴仅含 `gist` 权限的 PAT（可直接复用森屿密钥）及可选 E2EE 暗号；
-     - **电子书本体（可选）**：新建一个 **Private** GitHub 仓库并生成仅授权该单仓 `Contents: Read and Write` 的 Fine-grained PAT 完成绑定；
-     - **森屿手动联动**：点击顶部 20 分钟阅读圆环打开「同步到森屿」弹窗，勾选复用 Gist 密钥并填入森屿暗号（如有），预览确认后手动种下当日阅读银杏树。
+1. **多端联用实操（若尚未完成私有书库绑定）**：
+   - 电脑端打开 `https://rootsign1.github.io/GroveRead/` →「云同步 → 私有电子书库」绑定单独新建的 **Private** 仓库与单仓 `Contents: Read & Write` 密钥（会自动依次补传本机 `≤20 MB` 书籍并刷新 Gist）；手机/iPad Safari 打开同一网址「添加到主屏幕」并连同一组 Gist + 私有书库密钥即可点击拉书离线阅读。
+2. **森屿联动验证**：
+   - 在阅读器中阅读满 20 分钟后点击顶部阅读环，在弹窗预览确认后手动同步至森屿（GroveDay），回到森屿确认当日银杏树与手写备注合并正常。
+3. **新对话续开发入口**：
+   - 先读本 `HANDOFF.md`、[AGENTS.md](AGENTS.md) 与工作台 [modules/app-design/HANDBOOK.md](../../../modules/app-design/HANDBOOK.md)，核对 `git status -sb` 与最新提交后再改 `src/`；每次增删改静态资源同步更新 `sw.js` `ASSETS` 并递增 `CACHE_NAME`，验证无 404/无报错且扫描零敏感路径与零书籍后再推送至 `origin/main`。
